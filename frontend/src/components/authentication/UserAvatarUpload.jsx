@@ -67,7 +67,9 @@ export default function UserAvatarUpload() {
         croppedAreaPixels
       );
 
-      const file = new File([blob], "avatar.png", {
+      const randomName = `avatar-${crypto.randomUUID()}.png`;
+
+      const file = new File([blob], randomName, {
         type: "image/png",
       });
 

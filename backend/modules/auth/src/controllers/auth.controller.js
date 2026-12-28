@@ -8,6 +8,7 @@ import crypto from "crypto";
 import getDeviceInfo from "../services/deviceInfo.service.js";
 import { getLocalIPv4 } from "../services/ipaddr.service.js";
 import generateTokenAndSetCookie from "../services/token.service.js";
+import deleteData from "../services/deleteData.service.js";
 
 import {
   sendVerificationEmail,
@@ -93,17 +94,6 @@ export const userSignup = async (req, res) => {
     // socket flag
     const io = req.app.get("io");
     io.emit("session:list:updated");
-
-    // Create user folder
-    const userFolderPath = path.join(
-      process.cwd(),
-      process.env.UPLOAD_DIR,
-      user._id.toString(),
-    );
-
-    if (!fs.existsSync(userFolderPath)) {
-      fs.mkdirSync(userFolderPath, { recursive: true });
-    }
 
     generateTokenAndSetCookie(res, user._id, session.sessionId);
 
@@ -395,7 +385,7 @@ export const terminateSession = async (req, res) => {
     if (!sessionToDelete) {
       return res
         .status(404)
-        .json({ message: "Session not found or does not belong to you" });
+        .json({ success: false, message: "Session not found or does not belong to you" });
     }
 
     await Session.findOneAndDelete({ sessionId });
@@ -409,7 +399,7 @@ export const terminateSession = async (req, res) => {
       .json({ sessions: sessions, message: "Session terminated successfully" });
   } catch (error) {
     console.error(error);
-    res.status(500).json({ message: "Something went wrong" });
+    res.status(500).json({ success: false, message: "Something went wrong" });
   }
 };
 
@@ -419,12 +409,13 @@ export const UpdateProfile = async (req, res) => {
   try {
     const user = await User.findById(req.userId);
     if (!user) {
-      return res.status(404).json({ message: "User not found." });
+      return res.status(404).json({ success: false, message: "User not found." });
     }
 
     const isMatch = await bcrypt.compare(currentPassword, user.password);
     if (!isMatch) {
       return res.status(401).json({
+        success: false,
         message: "Incorrect current password. Profile update failed.",
       });
     }
@@ -443,7 +434,7 @@ export const UpdateProfile = async (req, res) => {
     await user.save();
 
     res.status(200).json({
-      success: "true",
+      success: true,
       message: "User Updated successfully.",
       user: {
         ...user._doc,
@@ -460,42 +451,82 @@ export const UpdateProfile = async (req, res) => {
 export const uploadAvatar = async (req, res) => {
   try {
     if (!req.file) {
-      return res.status(400).json({ message: "No file uploaded" });
+      return res.status(400).json({
+        success: false,
+        message: "No file uploaded",
+      });
     }
 
     const user = await User.findById(req.userId);
 
     if (!user) {
-      return res.status(404).json({ message: "User not found" });
+      return res.status(404).json({
+        success: false,
+        message: "User not found",
+      });
     }
 
-    //  DELETE OLD AVATAR (IF NOT DEFAULT)
-    if (user.avatar && user.avatar !== "/uploads/default-avatar.png") {
+    // DELETE OLD AVATAR (IF NOT DEFAULT)
+    if (user.avatar && user.avatar !== "/uploads/default.png") {
+      const oldFilename = path.basename(user.avatar);
+
       const oldAvatarPath = path.join(
         process.cwd(),
-        "..",
         "uploads",
-        user.avatar,
+        "avatars",
+        oldFilename
       );
 
-      // check file exists before deleting
-      if (fs.existsSync(oldAvatarPath)) {
-        fs.unlinkSync(oldAvatarPath);
+      try {
+        await fs.promises.unlink(oldAvatarPath);
+      } catch (error) {
+        if (error.code !== "ENOENT") {
+          console.error(error.message)
+          return res.status(500).json({success: false, message: "Failed to delete old avatar."})
+        }
       }
     }
 
     // SAVE NEW AVATAR
     const avatarPath = `/avatars/${req.file.filename}`;
+
     user.avatar = avatarPath;
+
     await user.save();
 
-    res.status(200).json({
+    return res.status(200).json({
+      success: true,
       message: "Avatar updated successfully",
       avatarUrl: avatarPath,
       user,
     });
-  } catch (err) {
-    console.error("Avatar upload error:", err);
-    res.status(500).json({ message: "Avatar upload failed" });
+
+  } catch (error) {
+    console.error("Avatar upload error:", error);
+
+    return res.status(500).json({
+      success: false,
+      message: "Avatar upload failed",
+    });
   }
 };
+
+// 12) Controller to delete the account
+export const deleteAccount = async (req, res) => {
+  try {
+    const userId = req.userId;
+    const user = await User.findOne({ _id:userId });
+
+    if (!user) {
+      return res.status(400).json({ success: false, message: "Invalid user or user not define."})
+    }
+
+    await deleteData(res, userId);
+
+    res.status(200).json({success: true, message:"User account is deleted successfully"})
+
+  } catch (error) {
+    console.error("User account delete error", error);
+    res.status(400).json({success: false,  message: "User account deletion failed" , error: error.message});
+  }
+}

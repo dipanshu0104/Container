@@ -11,6 +11,7 @@ import {
   terminateSession,
   UpdateProfile,
   uploadAvatar,
+  deleteAccount,
 } from "../controllers/auth.controller.js";
 import {upload} from "../services/upload.service.js"
 import { verifyToken } from "../../../../middlewares/verify.middleware.js";
@@ -21,7 +22,7 @@ const routes = express.Router();
 
 routes.get("/check-auth", verifyToken, checkAuth);  // Check the user status (login or not)
 
-routes.post("/signup", userSignup);  // Register the user 
+routes.post("/signup", userSignup);  // Register the user
 
 routes.post("/verify-email", verifyEmail);  // verify your email
 
@@ -39,7 +40,9 @@ routes.delete("/sessions/:sessionId", verifyToken, terminateSession);  // delete
 
 routes.put("/update-profile", verifyToken, UpdateProfile);  // update the user data
 
-routes.post("/upload-avatar", verifyToken, upload.single("avatar"),uploadAvatar);  // upload the user avatar
+routes.post("/upload-avatar", verifyToken, upload.single("avatar"), uploadAvatar);  // upload the user avatar
+
+routes.post("/delete-account", verifyToken, deleteAccount);  // delete the account
 
 
 export default routes;
