@@ -106,11 +106,16 @@ export const setDrive = async (req, res) => {
       totalSpace: requestedSpace,
     });
 
+    const io = req.app.get("io");
+    io.emit("file:list:updated");
+    io.emit("drive:list:updated");
+
     return res.status(201).json({
       success: true,
       message: "Drive registered successfully",
       data: {
         ...newDrive.toObject(),
+        usedSpace: 0,
         remainingSpaceAfterCreation: availableSpace - requestedSpace,
       },
     });

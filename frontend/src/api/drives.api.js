@@ -4,7 +4,7 @@ import api from "./api";
 export const getDrivesAPI = () => api.get("/drives");
 
 // 2) Create / set a drive
-export const createDriveAPI = (data) => api.post("/drives", data);
+export const createDriveAPI = (data) => api.post("/drives/create", data);
 
 // 3) Toggle active drive
 export const toggleActiveDriveAPI = (id) =>

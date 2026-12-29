@@ -54,19 +54,29 @@ export const useDriveStore = create((set, get) => ({
 
       const res = await createDriveAPI(data);
 
-      const newDrive = res.data?.data;
+      const newDrive = res.data.data;
+
+      // Add default UI properties if not returned by backend
+      const formattedDrive = {
+        ...newDrive,
+        usedSpace: newDrive.usedSpace ?? 0,
+        isActive: newDrive.isActive ?? false,
+      };
 
       set((state) => ({
-        drives: [newDrive, ...state.drives],
+        drives: [formattedDrive, ...state.drives],
         loading: false,
       }));
 
-      return newDrive;
+      return formattedDrive;
+
     } catch (err) {
       set({
         error: err?.response?.data?.message || "Failed to create drive",
         loading: false,
       });
+
+      throw err;
     }
   },
 

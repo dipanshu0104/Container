@@ -227,17 +227,6 @@ export const userLogin = async (req, res) => {
     const io = req.app.get("io");
     io.emit("session:list:updated");
 
-    // Create user folder
-    const userFolderPath = path.join(
-      process.cwd(),
-      process.env.UPLOAD_DIR,
-      user._id.toString(),
-    );
-
-    if (!fs.existsSync(userFolderPath)) {
-      fs.mkdirSync(userFolderPath, { recursive: true });
-    }
-
     generateTokenAndSetCookie(res, user._id, session.sessionId);
     user.lastLogin = new Date();
     await user.save();

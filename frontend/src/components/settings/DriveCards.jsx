@@ -3,7 +3,7 @@ import { HardDrive, Plus, AlertTriangle, Circle } from "lucide-react";
 import { formatSize } from "../../utils/formatters";
 import EditDriveModal from "../popups/EditDriveModal";
 
-export function DriveCard({ drive, active, onClick }) {
+export function DriveCard({ drive, onClick }) {
   const health = drive.health || "Healthy";
 
   const usagePercent =

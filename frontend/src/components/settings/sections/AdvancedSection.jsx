@@ -3,9 +3,8 @@ import { DriveCard, AddDriveCard, SystemCard } from "../DriveCards";
 import StorageSummary from "../StorageSummary";
 import AddDriveModal from "../../popups/AddDriveModal";
 
+import { toast } from "react-toastify";
 import { useDriveStore } from "../../../store/useDriveStore";
-import { useAuthStore } from "../../../store/useAuthStore";
-import socket from "../../../api/socket";
 import useSocket from "../../../hooks/useSocket";
 
 export default function AdvancedSection() {
@@ -16,8 +15,6 @@ export default function AdvancedSection() {
     toggleActiveDrive,
     createDrive,
   } = useDriveStore();
-
-  const { user } = useAuthStore();
 
   const [isModalOpen, setIsModalOpen] = useState(false);
 
@@ -41,9 +38,6 @@ export default function AdvancedSection() {
     },
   });
 
-
-  console.log(drives)
-
   // -------------------------------
   // CREATE DRIVE
   // -------------------------------
@@ -51,29 +45,32 @@ export default function AdvancedSection() {
     e.preventDefault();
 
     try {
-      let totalSpace = 0;
+      // Convert capacity into bytes
+      const UNIT_MULTIPLIERS = {
+        MB: 1024 ** 2,
+        GB: 1024 ** 3,
+        TB: 1024 ** 4,
+        PB: 1024 ** 5,
+      };
 
-      switch (formData.unit) {
-        case "TB":
-          totalSpace = Number(formData.capacity) * 1024 ** 4;
-          break;
-        case "GB":
-          totalSpace = Number(formData.capacity) * 1024 ** 3;
-          break;
-        case "MB":
-          totalSpace = Number(formData.capacity) * 1024 ** 2;
-          break;
-        default:
-          totalSpace = Number(formData.capacity);
-      }
+      const totalSpace =
+        Number(formData.capacity) * UNIT_MULTIPLIERS[formData.unit];
 
-      await createDrive({
-        name: formData.name,
-        drivePath: formData.drivePath,
+      // Prepare drive data
+      const driveDetails = {
+        name: formData.name.trim(),
+        drivePath: formData.drivePath.trim(),
         totalSpace,
         type: formData.type,
-      });
+      };
 
+      // Call Zustand action
+      const newDrive = await createDrive(driveDetails);
+
+      // Stop if API creation failed
+      if (!newDrive) return;
+
+      // Reset form
       setFormData({
         name: "",
         drivePath: "",
@@ -83,11 +80,16 @@ export default function AdvancedSection() {
         type: "SSD",
       });
 
+      // Close modal
       setIsModalOpen(false);
+      toast.success("Drive created!");
+
     } catch (error) {
-      console.error(error);
+      console.error("Create Drive Error:", error);
+      toast.error("Drive create failed");
     }
   };
+
 
   return (
     <div className="space-y-14 pb-10">

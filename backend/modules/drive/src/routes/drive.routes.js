@@ -1,8 +1,8 @@
 import express from "express";
 import {
     getDrives,
-    setDrive, 
-    getHealth, 
+    setDrive,
+    getHealth,
     renameDrive,
     deleteDrive,
     setActiveDrive,
@@ -18,7 +18,7 @@ const routes = express.Router();
 routes.get("/", verifyToken,getDrives);  // 1) route to get all drives
 
 
-routes.post("/", verifyToken,setDrive);  // 2) route to set drives
+routes.post("/create", verifyToken,setDrive);  // 2) route to set drives
 
 
 routes.patch("/set-active/:id", verifyToken, setActiveDrive);  // 3) route to Set active drive

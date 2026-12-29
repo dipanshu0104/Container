@@ -7,6 +7,7 @@ export default function AddDriveModal({
   formData,
   setFormData,
   onSubmit,
+  loading,
 }) {
   const driveTypes = ["HDD", "SSD", "NVMe"];
   const units = ["MB", "GB", "TB", "PB"];
@@ -130,11 +131,11 @@ export default function AddDriveModal({
 
               <input
                 type="text"
-                value={formData.path}
+                value={formData.drivePath}
                 onChange={(e) =>
                   setFormData((prev) => ({
                     ...prev,
-                    path: e.target.value,
+                    drivePath: e.target.value,
                   }))
                 }
                 placeholder="e.g., /mnt/storage2, /media/backup"
@@ -265,19 +266,15 @@ export default function AddDriveModal({
 
               <button
                 type="submit"
+                disabled={loading}
                 className="
-                  py-1.5
-                  px-4
-                  rounded-lg
-                  bg-[#0b8fff]
-                  text-white
-                  text-sm
-                  font-medium
-                  hover:bg-[#1c9cff]
-                  transition
+                  py-1.5 px-4 rounded-lg
+                  bg-[#0b8fff] text-white text-sm font-medium
+                  hover:bg-[#1c9cff] transition
+                  disabled:opacity-50 disabled:cursor-not-allowed
                 "
               >
-                Add Drive
+                {loading ? "Adding Drive..." : "Add Drive"}
               </button>
             </div>
           </form>
