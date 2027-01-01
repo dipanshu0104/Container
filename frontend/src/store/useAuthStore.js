@@ -9,7 +9,8 @@ import {
   resetPassAPI,
   getSessionAPI,
   deleteSessionAPI,
-  uploadAvatarAPI
+  uploadAvatarAPI,
+  deleteAccountAPI
 } from "../api/auth.api";
 
 export const useAuthStore = create((set) => ({
@@ -217,4 +218,41 @@ export const useAuthStore = create((set) => ({
       throw error;
     }
   },
+
+
+  deleteAccount: async (currentPassword) => {
+    set({ isLoading: true, error: null });
+
+    try {
+      const response = await deleteAccountAPI(currentPassword);
+
+      if (response.data.success) {
+        set({
+          user: null,
+          sessions: [],
+          isAuthenticated: false,
+          isLoading: false,
+          error: null,
+        });
+
+        return true;
+      }
+
+      throw new Error(
+        response.data.message || "Failed to delete account"
+      );
+
+    } catch (error) {
+      set({
+        isLoading: false,
+        error:
+          error.response?.data?.message ||
+          error.message ||
+          "Failed to delete account",
+      });
+
+      throw error;
+    }
+  },
+
 }));

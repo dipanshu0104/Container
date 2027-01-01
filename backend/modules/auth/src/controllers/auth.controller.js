@@ -510,7 +510,7 @@ export const deleteAccount = async (req, res) => {
       return res.status(400).json({ success: false, message: "Invalid user or user not define."})
     }
 
-    await deleteData(res, userId);
+    await deleteData(userId);
 
     res.status(200).json({success: true, message:"User account is deleted successfully"})
 

@@ -15,6 +15,7 @@ import {
 } from "../controllers/auth.controller.js";
 import {upload} from "../services/upload.service.js"
 import { verifyToken } from "../../../../middlewares/verify.middleware.js";
+import verifyPassword  from "../../../../middlewares/passwordVerify.middleware.js"
 
 const routes = express.Router();
 
@@ -42,7 +43,7 @@ routes.put("/update-profile", verifyToken, UpdateProfile);  // update the user d
 
 routes.post("/upload-avatar", verifyToken, upload.single("avatar"), uploadAvatar);  // upload the user avatar
 
-routes.post("/delete-account", verifyToken, deleteAccount);  // delete the account
+routes.post("/delete-account", verifyToken, verifyPassword, deleteAccount);  // delete the account
 
 
 export default routes;

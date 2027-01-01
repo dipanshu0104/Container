@@ -1,5 +1,5 @@
-import bcrypt from "bcryptjs";
-import User from "../models/user.model.js";
+import bcrypt from "bcrypt";
+import User from "../modules/auth/src/models/user.model.js";
 
 const verifyPassword = async (req, res, next) => {
   try {
@@ -34,7 +34,7 @@ const verifyPassword = async (req, res, next) => {
       });
     }
 
-    req.verifiedUser = user;
+    req.userId = user._id;
 
     next();
   } catch (error) {

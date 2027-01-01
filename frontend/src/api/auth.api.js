@@ -1,6 +1,6 @@
 import api from "./api";
 
-export const checkAuthAPI = () => api.get("/auth/check-auth");  // check authentication system 
+export const checkAuthAPI = () => api.get("/auth/check-auth");  // check authentication system
 
 export const signupAPI = (data) => api.post("/auth/signup", data);  // signup the user
 
@@ -22,5 +22,4 @@ export const updateProfileAPI = (data) => api.put("/auth/update-profile", data);
 
 export const uploadAvatarAPI = (data) => api.post("/auth/upload-avatar", data);  // upload avatar of the user
 
-
-
+export const deleteAccountAPI = (currentPassword) => api.post("/auth/delete-account",{ currentPassword });
